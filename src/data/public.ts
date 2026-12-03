@@ -146,6 +146,25 @@ export const education: readonly Entry[] = [{
   sources: [school, previousPortfolio],
 }];
 
+export const englishScore = {
+  title: 'British Council EnglishScore Core Skills',
+  summary: 'Verified professional English proficiency · C1 Advanced (CEFR) · 562/599 · Issued December 2026',
+  verification: { label: 'Verify certificate', code: '564ffe0bf68a', url: 'https://api2.englishscore.com/verify/564ffe0bf68a' },
+} as const;
+
+export const clientDataProtection = {
+  title: 'Security & Data Protection',
+  introduction: 'I use these practices to protect client confidentiality, support reliable delivery, and reduce project risk.',
+  systems: [
+    { title: 'Trusted software', summary: 'I use only legitimate, licensed software from trusted distribution channels.' },
+    { title: 'Access controls', summary: 'I apply least privilege, separate administrative and standard user accounts, and use multi-factor and passwordless authentication where supported.' },
+    { title: 'Device protection', summary: 'I use full-disk encryption, Secure Boot, and proactive endpoint and ransomware protection. I apply regular operating system and security updates.' },
+  ],
+  development: { title: 'Software development', summary: 'I apply security-conscious development and dependency management.' },
+  confidentiality: { title: 'Client confidentiality', summary: 'I handle client credentials and confidential information securely.' },
+  retention: { title: 'Client data retention', summary: 'Client data is retained for up to 30 days after project completion unless otherwise agreed or legally required.' },
+} as const;
+
 export const profiles: readonly ProfileLink[] = [
   { id: 'github', title: 'GitHub', username: 'danilostoletovic', category: 'Open source', icon: 'github', identity: 'personal', primary: true, url: github, summary: 'Public repositories and releases.', sources: [previousPortfolio] },
   { id: 'linkedin', title: 'LinkedIn', username: 'danilostoletovic', category: 'Professional', icon: 'linkedin', identity: 'personal', primary: true, url: 'https://www.linkedin.com/in/danilostoletovic/', summary: 'Professional profile.', sources: [source('GitHub', github), previousPortfolio] },

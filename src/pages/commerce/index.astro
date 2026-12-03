@@ -4,7 +4,7 @@ import PageHeading from '../../components/PageHeading.astro';
 import Budget from '../../components/Budget.astro';
 import Ana from '../../components/Ana.astro';
 import Icon from '../../components/Icon.astro';
-import { cases, person, services, site } from '../../data/public';
+import { cases, clientDataProtection, person, services, site } from '../../data/public';
 import { casePath, collaboration, telephoneHref, telephoneLabel } from '../../lib/catalogue';
 import { author } from '../../lib/seo';
 const title = 'Commercial work';
@@ -36,6 +36,16 @@ const entities = services.map(service => ({
         <ol class="plain-list definition">
           {collaboration.map(item => <li><strong>{item.title}</strong><p>{item.summary}</p></li>)}
         </ol>
+      </section>
+      <section>
+        <h2 class="section-heading">{clientDataProtection.title}</h2>
+        <p>{clientDataProtection.introduction}</p>
+        <ul class="entries plain-list">
+          {[...clientDataProtection.systems, clientDataProtection.development, clientDataProtection.confidentiality, clientDataProtection.retention].map(practice => <li class="entry">
+            <h3>{practice.title}</h3>
+            <p>{practice.summary}</p>
+          </li>)}
+        </ul>
       </section>
       <section>
         <h2 class="section-heading">Relevant case studies</h2>

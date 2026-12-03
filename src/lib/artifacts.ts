@@ -1,5 +1,5 @@
 import { catalogue, cv, directories, mcpUrl, publicProfile, publicationReference } from './catalogue.ts';
-import { collaboration, person, site, type Entry } from '../data/public.ts';
+import { clientDataProtection, collaboration, person, site, type Entry } from '../data/public.ts';
 import { citationLinks } from './citations.ts';
 import { absolute, discovery } from '../config/discovery.ts';
 import { mcpService } from '../config/mcp.ts';
@@ -91,6 +91,9 @@ export function pageMarkdown() {
     ['/commerce/', document('Commercial work', [
       listMarkdown('Services', serviceEntries),
       '## How we work together\n\n' + collaboration.map(item => `- **${item.title}** — ${item.summary}`).join('\n'),
+      `## ${clientDataProtection.title}\n\n${clientDataProtection.introduction}\n\n` +
+        [...clientDataProtection.systems, clientDataProtection.development, clientDataProtection.confidentiality, clientDataProtection.retention]
+          .map(practice => `- **${practice.title}** — ${practice.summary}`).join('\n'),
       listMarkdown('Case studies', catalogue['case-studies'].filter(study => study.relevantToClients)),
       `Email ${person.email} or call ${person.telephone} for scope, quotes, and availability. [Budget estimator and Ana](${absolute('/commerce/')}).`,
     ])],
@@ -107,7 +110,11 @@ export function pageMarkdown() {
       `${cv.title} · ${cv.location}\n\n${cv.summary}\n\n${cv.email} · ${cv.telephone}\n\n${formatLink('Download CV (PDF)', absolute('/cv.pdf'))}`,
       portraitLink,
       ...cv.sections.filter(section => section.items.length).map(section =>
-        `## ${section.title}\n\n${section.items.map(item => `- **${item.title}** — ${item.summary}`).join('\n')}`),
+        `## ${section.title}\n\n${section.items.map(item => {
+          const verification = 'verification' in item && item.verification;
+          return `- **${item.title}** — ${item.summary}` +
+            (verification ? ` · ${formatLink(verification.label, verification.url)} · Code \`${verification.code}\`` : '');
+        }).join('\n')}`),
     ])],
     [discovery.integrationGuide.path, document('Model Context Protocol', [
       mcpService.description,

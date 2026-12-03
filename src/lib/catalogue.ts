@@ -1,5 +1,5 @@
 import {
-  achievements, cases, collaboration, education, experience, news, person,
+  achievements, cases, clientDataProtection, collaboration, education, englishScore, experience, news, person,
   profiles, projects, publications, services, site, skills, orcidUrl, type Entry, type Publication,
 } from '../data/public.ts';
 import { mcpService } from '../config/mcp.ts';
@@ -54,7 +54,17 @@ export const cv = {
   links: profiles.filter(profile => profile.primary || profile.id === 'orcid'),
   sections: [
     { title: 'Professional experience', items: experience },
-    { title: 'Technical skills', items: skills.map(group => ({ title: group.title, summary: group.items.join(', ') })) },
+    {
+      title: 'Technical skills',
+      items: [
+        ...skills.map(group => ({ title: group.title, summary: group.items.join(', ') })),
+        {
+          title: 'Secure development & client data protection',
+          summary: `${clientDataProtection.development.summary} ${clientDataProtection.confidentiality.summary}`,
+        },
+      ],
+    },
+    { title: 'Professional credentials', items: [englishScore] },
     {
       title: 'Selected software',
       items: catalogue.projects
@@ -71,7 +81,7 @@ export const cv = {
       ],
     },
     { title: 'Education', items: education },
-  ] satisfies { title: string; items: readonly { title: string; summary: string; url?: string }[] }[],
+  ] satisfies { title: string; items: readonly { title: string; summary: string; url?: string; verification?: typeof englishScore.verification }[] }[],
 };
 
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

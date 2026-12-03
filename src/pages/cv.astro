@@ -24,6 +24,9 @@ import { cv, telephoneHref, telephoneLabel } from '../lib/catalogue';
         {section.items.map(item => <li>
           <strong>{'url' in item && item.url ? <a href={item.url}>{item.title}</a> : item.title}</strong>
           <p>{item.summary}</p>
+          {'verification' in item && item.verification && <p>
+            <a href={item.verification.url}>{item.verification.label}</a> · Code <code>{item.verification.code}</code>
+          </p>}
         </li>)}
       </ul>
     </section>)}
