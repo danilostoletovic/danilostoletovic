@@ -1,7 +1,7 @@
 export const analytics = {
   script: 'https://cloud.umami.is/script.js',
   collector: 'https://gateway.umami.is',
-  websiteId: '72126cdf-b4c4-49ba-8661-a3eca4d7d688',
+  websiteId: '8c68e0ff-ff80-47a4-af13-323857a79549',
 } as const;
 
 export const ana = { endpoint: 'https://secretary.danilostoletovic.com/chat' } as const;

@@ -64,7 +64,7 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
       <script type="application/ld+json" set:html={jsonLd} />
     </>}
     <script is:inline set:html={themeScript.replace(/\r\n?/g, '\n')} />
-    <script is:inline defer src={analytics.script} data-host-url={analytics.collector} data-website-id={analytics.websiteId}></script>
+    <script is:inline defer src={analytics.script} data-website-id={analytics.websiteId}></script>
     <script>
       import '../scripts/webmcp';
     </script>
