@@ -1,6 +1,6 @@
 ---
 import Icon from '../components/Icon.astro';
-import { analytics } from '../config/security';
+import { analytics, analyticsPrivacyScript } from '../config/security';
 import { discovery } from '../config/discovery';
 import { person, site } from '../data/public';
 import { directories, telephoneHref, telephoneLabel } from '../lib/catalogue';
@@ -64,8 +64,10 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
       <script type="application/ld+json" set:html={jsonLd} />
     </>}
     <script is:inline set:html={themeScript.replace(/\r\n?/g, '\n')} />
-    <script is:inline defer src={analytics.script} data-website-id={analytics.websiteId}></script>
+    <script is:inline set:html={analyticsPrivacyScript} />
+    <script is:inline defer src={analytics.script} data-website-id={analytics.websiteId} data-exclude-search="true" data-exclude-hash="true"></script>
     <script>
+      import '../scripts/analytics';
       import '../scripts/webmcp';
     </script>
   </head>
@@ -86,11 +88,11 @@ const bingVerification = import.meta.env.BING_SITE_VERIFICATION;
         <button type="button" class="theme-toggle" id="theme-switch" aria-label="Color theme" title="Color theme" hidden><Icon name="sun" /></button>
       </div>
     </header>
-    <main id="main" class:list={['wrap', home ? 'home' : 'page']} tabindex="-1">
+    <main id="main" class:list={['wrap', home ? 'home' : 'page']} tabindex="-1" data-analytics-page={noindex ? undefined : path}>
       {section && <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true"> / </span><a href={section.path}>{section.name}</a><span aria-hidden="true"> / </span><span aria-current="page">{title}</span></nav>}
       <slot />
     </main>
-    <footer class="footer">
+    <footer class="footer" data-analytics-location="footer">
       <div class="wrap footer-inner">
         <span>{person.name} <span class="footer-separator" aria-hidden="true">/</span> {person.location}</span>
         <nav aria-label="Website resources">

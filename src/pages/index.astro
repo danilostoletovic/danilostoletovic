@@ -14,10 +14,10 @@ const sizes = '(max-width: 650px) min(100vw - 32px, 400px), (max-width: 880px) c
       <h1 id="identity-title">{person.name}</h1>
       <p class="position">{person.title}</p>
       <p class="intro" id="about">{person.summary}</p>
-      <div class="identity-actions" id="contact">
+      <div class="identity-actions" id="contact" data-analytics-location="home_intro">
         <a class="button primary" href={`mailto:${person.email}`}><Icon name="mail" />{person.email}</a>
         <a class="button secondary" href={telephoneHref}><Icon name="phone" />{telephoneLabel}</a>
-        <a class="button secondary" href="/cv/"><Icon name="file" />View CV</a>
+        <a class="button secondary" href="/cv/" data-analytics-label="view_cv"><Icon name="file" />View CV</a>
       </div>
     </div>
     <figure class="identity-art">
@@ -31,17 +31,17 @@ const sizes = '(max-width: 650px) min(100vw - 32px, 400px), (max-width: 880px) c
       </picture>
     </figure>
   </section>
-  <section class="site-directory" id="projects" aria-labelledby="directory-title">
+  <section class="site-directory" id="projects" aria-labelledby="directory-title" data-analytics-location="home_directory">
     <div class="section-label">
       <h2 id="directory-title">Work & background</h2>
       <div class="profile-shortcuts">
-        {profiles.filter(link => link.primary).map(link => <a href={link.url}><Icon name={link.icon} />{link.title}</a>)}
+        {profiles.filter(link => link.primary).map(link => <a href={link.url} data-analytics-label={link.id}><Icon name={link.icon} />{link.title}</a>)}
         <a href="/links/">All profiles <Icon name="arrow" /></a>
       </div>
     </div>
     <ul class="directory plain-list">
       {directories.map(item => <li id={item.href === '/commerce/' ? 'offers' : item.href === '/case/' ? 'case-studies' : undefined}>
-        <a href={item.href} class="directory-link">
+        <a href={item.href} class="directory-link" data-analytics-cta data-analytics-label={item.nav}>
           <span class="directory-icon"><Icon name={item.icon} /></span>
           <span><strong>{item.title}</strong><small>{item.summary}</small></span>
           <Icon name="external" class="directory-arrow" />

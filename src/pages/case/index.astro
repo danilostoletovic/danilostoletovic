@@ -11,7 +11,7 @@ const description = 'The problems, constraints, and engineering decisions behind
   <ul class="plain-list entries">
     {catalogue['case-studies'].map(study => <li class="entry">
       <p class="meta">{catalogue.projects.find(project => project.id === study.project)?.title}</p>
-      <h2><a href={casePath(study.id)}>{study.title} <Icon name="arrow" /></a></h2>
+      <h2><a href={casePath(study.id)} data-analytics-project={study.project}>{study.title} <Icon name="arrow" /></a></h2>
       <p>{study.summary}</p>
     </li>)}
   </ul>

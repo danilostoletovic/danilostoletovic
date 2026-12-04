@@ -8,7 +8,7 @@ import { absolute, contentSignal, discovery } from '../config/discovery.ts';
 import { markdownAssetPath, markdownCollections, markdownPath, markdownWorkerRoutes } from '../config/markdown.ts';
 import { mcpService } from '../config/mcp.ts';
 import { a2a } from '../config/a2a.ts';
-import { securityHeaders } from '../config/security.ts';
+import { analyticsPrivacyScript, securityHeaders } from '../config/security.ts';
 import { deploymentVersion, deploymentVersionPath, indexNowKey, indexNowKeyPath, indexNowManifestPath, type IndexNowManifest } from '../config/indexnow.ts';
 import { citationFormats } from './citations.ts';
 import { pageMarkdown, xml } from './artifacts.ts';
@@ -42,9 +42,9 @@ export async function generateSiteArtifacts({ pages, dir }: { pages: { pathname:
   const content = pageMarkdown();
   const key = indexNowKey();
   const manifest: IndexNowManifest = { version: 1, release: deploymentVersion(), urls: {} };
-  const hash = createHash('sha256').update(themeScript.replace(/\r\n?/g, '\n')).digest('base64');
+  const hashes = [themeScript, analyticsPrivacyScript].map(script => createHash('sha256').update(script.replace(/\r\n?/g, '\n')).digest('base64'));
   const headers = [
-    headerBlock('/*', { ...securityHeaders(hash), 'Content-Signal': contentSignal }),
+    headerBlock('/*', { ...securityHeaders(...hashes), 'Content-Signal': contentSignal }),
     headerBlock('/_astro/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }),
     headerBlock('/brand/*', { 'Cache-Control': 'public, max-age=86400' }),
     ...portraitAssets.map(({ url, mimeType }) => headerBlock(new URL(url).pathname, {

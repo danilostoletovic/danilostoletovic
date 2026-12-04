@@ -5,7 +5,7 @@ import { formAttributes, webmcpForms } from '../config/webmcp';
 const { minimum, maximum, step, scopes } = budgetPlanner;
 const tool = webmcpForms.budget;
 ---
-<section class="panel" id="budget" aria-labelledby="budget-title">
+<section class="panel" id="budget" aria-labelledby="budget-title" data-analytics-location="budget_estimator">
   <h2 id="budget-title">Budget estimator</h2>
   <p>Set the budget you have in mind and see an example scope. Final scope and pricing are agreed directly.</p>
   <form class="form" id="budget-form" {...formAttributes(tool)} hidden>
@@ -15,10 +15,11 @@ const tool = webmcpForms.budget;
     <input type="number" min={minimum} max={maximum} step={step} value={minimum} id="project-budget" name="budget" {...{ toolparamdescription: tool.fields.budget }} required />
   </form>
   <output class="output" id="budget-example" for="project-type project-budget" hidden></output>
-  <a class="button secondary" id="budget-inquiry" href={`mailto:${person.email}?subject=Project%20inquiry`}>Email your project brief</a>
+  <a class="button secondary" id="budget-inquiry" href={`mailto:${person.email}?subject=Project%20inquiry`} data-analytics-label="email_project_brief">Email your project brief</a>
   <script>
     import { budgetPlanner } from '../data/budget';
     import { estimateBudget, euros } from '../lib/budget-estimate';
+    import { track } from '../scripts/analytics';
     const form = document.querySelector<HTMLFormElement>('#budget-form');
     const type = document.querySelector<HTMLSelectElement>('#project-type');
     const amount = document.querySelector<HTMLInputElement>('#project-budget');
@@ -38,7 +39,14 @@ const tool = webmcpForms.budget;
         inquiry.href = `${address}?subject=Project%20inquiry&body=${encodeURIComponent(body)}`;
         return estimate;
       };
-      form.addEventListener('input', update);
+      let trackedEstimate = false;
+      form.addEventListener('input', event => {
+        const estimate = update();
+        if (event.isTrusted && estimate && !trackedEstimate) {
+          trackedEstimate = true;
+          track('budget_estimate_generated', { tool_name: 'budget_estimator' });
+        }
+      });
       form.addEventListener('submit', event => {
         event.preventDefault();
         const estimate = update();

@@ -35,7 +35,7 @@ const entities = [{
       {(relatedCases.length + relatedAwards.length + relatedNews.length + relatedWorks.length > 0) && <section class="panel">
         <h2>Related work</h2>
         <ul>
-          {relatedCases.map(study => <li><a href={casePath(study.id)}>{study.title}</a></li>)}
+          {relatedCases.map(study => <li><a href={casePath(study.id)} data-analytics-project={study.project}>{study.title}</a></li>)}
           {relatedAwards.map(item => <li><a href={`/academia/#${item.id}`}>{item.title}</a></li>)}
           {relatedWorks.map(item => <li><a href={publicationPath(item.id)}>{item.title}</a> · {item.venue}, {item.date}</li>)}
           {relatedNews.map(item => <li><a href={`/news/#${item.id}`}>{item.publisher} · {item.title}</a></li>)}

@@ -72,6 +72,10 @@ try {
   }
   const context = await browser.newContext({ colorScheme: 'dark' });
   await context.route('https://cloud.umami.is/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await context.addInitScript(() => {
+    window.analyticsEvents = [];
+    window.umami = { track: (name, properties) => window.analyticsEvents.push({ name, properties }) };
+  });
   let chats = 0;
   await context.route('https://secretary.danilostoletovic.com/chat', async route => {
     const replyHeaders = { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
@@ -95,6 +99,15 @@ try {
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  const tracker = await page.evaluate(() => {
+    const payload = window.umamiConfig.beforeSend('event', {
+      url: '/commerce/?secret=hidden#private', referrer: 'https://example.com/private?secret=hidden',
+    });
+    return { payload, loaders: document.querySelectorAll('script[src="https://cloud.umami.is/script.js"]').length };
+  });
+  assert.deepEqual(tracker, { payload: { url: '/commerce/', referrer: 'https://example.com' }, loaders: 1 });
+  await page.locator('#budget').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.analyticsEvents.some(event => event.name === 'budget_estimator_view'));
   await page.locator('#project-budget').fill('1000');
   assert.match(await page.locator('#budget-example').textContent(), /€1,000 planning budget/);
   assert.match(decodeURIComponent(await page.locator('#budget-inquiry').getAttribute('href')), /Planning budget: €1,000/);
@@ -109,6 +122,48 @@ try {
   await page.getByRole('button', { name: 'Ask Ana' }).click();
   await page.getByRole('status').filter({ hasText: 'Ana is unavailable' }).waitFor();
   assert.equal(chats, 2);
+  await page.locator('#budget-inquiry').click();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForFunction(() => window.analyticsEvents.filter(event => event.name === 'scroll_depth').length === 3);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const events = await page.evaluate(() => window.analyticsEvents);
+  const properties = name => events.filter(event => event.name === name).map(event => event.properties);
+  assert.deepEqual(properties('form_start'), [{ page: '/commerce/', form_name: 'ask_ana' }]);
+  assert.deepEqual(properties('form_submit'), [{ page: '/commerce/', form_name: 'ask_ana' }]);
+  assert.deepEqual(properties('budget_estimate_generated'), [{ page: '/commerce/', tool_name: 'budget_estimator' }]);
+  assert.deepEqual(properties('budget_estimator_view'), [{ page: '/commerce/', section: 'budget' }]);
+  assert.deepEqual(properties('contact_click'), [{
+    page: '/commerce/', location: 'budget_estimator', cta_priority: 'secondary',
+    label: 'email_project_brief', contact_method: 'email',
+  }]);
+  assert.deepEqual(properties('scroll_depth').map(event => event.percentage), [50, 75, 90]);
+  for (const [path, selector, expected] of [
+    ['/', 'a[data-analytics-label="view_cv"]', { name: 'cta_click', properties: {
+      page: '/', location: 'home_intro', label: 'view_cv', cta_priority: 'secondary', destination: '/cv/',
+    } }],
+    ['/case/', 'main a[href="/case/smart-vehicle/"]', { name: 'project_click', properties: {
+      page: '/case/', location: 'content', project: 'smart-vehicle', destination_type: 'case_study',
+    } }],
+    ['/cv/', 'main a[href="/cv.pdf"]', { name: 'cv_download_click', properties: {
+      page: '/cv/', location: 'content', cta_priority: 'primary', file_format: 'pdf',
+    } }],
+    ['/links/', 'a[data-analytics-label="linkedin"]', { name: 'outbound_click', properties: {
+      page: '/links/', location: 'public_profiles', label: 'linkedin', destination: 'www.linkedin.com',
+    } }],
+    [publicationPaths[0], 'a[download$=".bib"]', { name: 'citation_download_click', properties: {
+      page: publicationPaths[0], location: 'content', publication: publicationPaths[0].split('/')[2], file_format: 'bibtex',
+    } }],
+  ]) {
+    await page.goto(origin + path);
+    await page.evaluate(() => {
+      // Cancel navigation after the tracking listener sees the real click.
+      document.addEventListener('click', event => event.preventDefault(), { once: true });
+    });
+    await page.locator(selector).first().click();
+    const actual = await page.evaluate(name => window.analyticsEvents.filter(event => event.name === name), expected.name);
+    assert.deepEqual(actual, [expected]);
+  }
   await context.close();
 
   const plainContext = await browser.newContext({ javaScriptEnabled: false });

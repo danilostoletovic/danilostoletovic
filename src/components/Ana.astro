@@ -3,7 +3,7 @@ import { person, site } from '../data/public';
 import { formAttributes, webmcpForms } from '../config/webmcp';
 const tool = webmcpForms.ana;
 ---
-<section class="panel" id="ana" aria-labelledby="ana-title">
+<section class="panel" id="ana" aria-labelledby="ana-title" data-analytics-location="ask_ana">
   <h2 id="ana-title">Ask Ana</h2>
   <p>Ana is my AI assistant for questions about services and public projects. Please keep messages free of private or confidential details.</p>
   <ol class="plain-list chat-log" id="ana-log" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></ol>
@@ -16,6 +16,7 @@ const tool = webmcpForms.ana;
   <p><a href={`mailto:${person.email}`}>Email Danilo for quotes and availability</a></p>
   <script>
     import { ana } from '../config/security';
+    import { track } from '../scripts/analytics';
     const form = document.querySelector<HTMLFormElement>('#ana-form');
     const field = document.querySelector<HTMLTextAreaElement>('#ana-message');
     const send = form?.querySelector('button');
@@ -77,6 +78,7 @@ const tool = webmcpForms.ana;
           if (history.length > 8) history.splice(0, 2);
           if (field.value.trim() === message) field.value = '';
           status.textContent = '';
+          track('form_submit', { form_name: 'ask_ana' });
           return { reply: data.reply };
         } catch {
           status.textContent = 'Ana is unavailable right now. Try again or use the email link below.';
@@ -85,6 +87,12 @@ const tool = webmcpForms.ana;
           send.disabled = false;
         }
       };
+      const start = (event: Event) => {
+        if (!event.isTrusted) return;
+        track('form_start', { form_name: 'ask_ana' });
+        field.removeEventListener('input', start);
+      };
+      field.addEventListener('input', start);
       send.addEventListener('click', event => {
         if (event.isTrusted) {
           approved = true;

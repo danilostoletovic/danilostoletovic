@@ -13,11 +13,11 @@ if (organizations.length) groups.push({ title: 'Project organizations', items: o
 ---
 <Site {title} {description}>
   <PageHeading {title} {description} />
-  <div class="link-directory">
+  <div class="link-directory" data-analytics-location="public_profiles">
     {groups.map(group => <section class="panel">
       <h2>{group.title}</h2>
       <ul class="plain-list entries">
-        {group.items.map(profile => <li class="entry"><a class="profile-link" href={profile.url}>
+        {group.items.map(profile => <li class="entry"><a class="profile-link" href={profile.url} data-analytics-label={profile.id}>
           <Icon name={profile.icon} />
           <span><strong>{profile.title}</strong><small>{profile.username}</small><small>{profile.summary}</small></span>
           <Icon name="external" />

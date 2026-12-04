@@ -15,14 +15,14 @@ const entities = [{ '@type': 'Service', '@id': url + '#service', name: service.t
     <section class="panel">
       <h2>What the work can include</h2>
       <ul>{service.deliverables.map(item => <li>{item}</li>)}</ul>
-      <a class="button primary" href={`mailto:${person.email}?subject=${encodeURIComponent(service.title)}`}>Discuss this service</a>
+      <a class="button primary" href={`mailto:${person.email}?subject=${encodeURIComponent(service.title)}`} data-analytics-label="discuss_service">Discuss this service</a>
     </section>
     <aside class="panel">
       <h2>Project planning</h2>
       <ul class="plain-list">
-        <li><a href="/commerce/#budget">Explore budget and scope</a></li>
-        <li><a href="/commerce/#ana">Ask Ana a question</a></li>
-        <li><a href="/case/">Read the case studies</a></li>
+        <li><a href="/commerce/#budget" data-analytics-cta data-analytics-label="explore_budget">Explore budget and scope</a></li>
+        <li><a href="/commerce/#ana" data-analytics-cta data-analytics-label="open_ask_ana">Ask Ana a question</a></li>
+        <li><a href="/case/" data-analytics-cta data-analytics-label="browse_case_studies">Read the case studies</a></li>
       </ul>
     </aside>
   </div>
