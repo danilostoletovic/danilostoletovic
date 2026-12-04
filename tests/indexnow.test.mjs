@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { changesSince, parseManifest, submitBatch } from '../scripts/indexnow.mjs';
 import { site } from '../src/config/site.ts';
 
@@ -71,27 +71,35 @@ test('IndexNow checkpoints a successful release and reconciles changes once', t 
   git('init', '-b', 'main');
   git('remote', 'add', 'origin', './remote.git');
 
-  const gh = join(dir, 'gh');
-  writeFileSync(gh, `#!/usr/bin/env node
-const { writeFileSync } = require('node:fs');
-const { join } = require('node:path');
-const args = process.argv.slice(2);
-if (args[0] === 'api') {
-  const head_sha = args.find(arg => arg.startsWith('head_sha=')).slice(9);
-  console.log(JSON.stringify({ workflow_runs: [
-    { id: 1, head_sha, head_branch: 'main', head_repository: { full_name: 'another/repo' }, event: 'push' },
-    { id: 2, head_sha, head_branch: 'main', head_repository: { full_name: process.env.GITHUB_REPOSITORY }, event: 'push' },
-  ] }));
-} else if (args[0] === 'run' && args[1] === 'download' && args[2] === '2' && args.includes('indexnow-manifest')) {
-  writeFileSync(join(args.at(-1), 'indexnow-manifest.json'), process.env.TEST_INDEXNOW_MANIFEST);
-} else {
-  process.exitCode = 1;
-}
-`, { mode: 0o755 });
-
   const fixture = join(dir, 'mock.mjs');
   writeFileSync(fixture, `
-import { appendFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import childProcess from 'node:child_process';
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { join } from 'node:path';
+
+const execFileSync = childProcess.execFileSync;
+childProcess.execFileSync = (command, args, options) => {
+  if (command !== 'gh') return execFileSync(command, args, options);
+  if (args[0] === 'api') {
+    assert.ok(!args.some(arg => arg.startsWith('status=')), 'GitHub can omit successful runs with a status filter');
+    const head_sha = args.find(arg => arg.startsWith('head_sha=')).slice(9);
+    const run = { head_sha, head_branch: 'main', head_repository: { full_name: process.env.GITHUB_REPOSITORY }, event: 'push' };
+    return JSON.stringify({ workflow_runs: [
+      { ...run, id: 1, status: 'completed', conclusion: 'success', head_repository: { full_name: 'another/repo' } },
+      { ...run, id: 2, status: 'completed', conclusion: 'failure' },
+      { ...run, id: 3, status: 'in_progress', conclusion: null },
+      { ...run, id: 4, status: 'completed', conclusion: 'success' },
+    ] });
+  }
+  assert.deepEqual(args.slice(0, 3), ['run', 'download', '4']);
+  assert.ok(args.includes('indexnow-manifest'));
+  writeFileSync(join(args.at(-1), 'indexnow-manifest.json'), process.env.TEST_INDEXNOW_MANIFEST);
+  return '';
+};
+syncBuiltinESMExports();
+
 const commit = process.env.TEST_INDEXNOW_LIVE_RELEASE;
 globalThis.fetch = async (url, options) => {
   if (String(url) === 'https://api.indexnow.org/indexnow') {
@@ -107,11 +115,10 @@ globalThis.fetch = async (url, options) => {
 `);
   const script = fileURLToPath(new URL('../scripts/indexnow.mjs', import.meta.url));
   const { INDEXNOW_DEPLOY_SHA, ...env } = process.env;
-  const run = (value, { reject = false, liveRelease = value.release } = {}) => spawnSync(process.execPath, ['--import', fixture, script], {
+  const run = (value, { reject = false, liveRelease = value.release } = {}) => spawnSync(process.execPath, ['--import', pathToFileURL(fixture).href, script], {
     cwd: dir, encoding: 'utf8',
     env: {
       ...env,
-      PATH: dir + ':' + env.PATH,
       GITHUB_REPOSITORY: 'test/site',
       INDEXNOW_PRODUCTION_BRANCH: 'main',
       INDEXNOW_KEY: key,

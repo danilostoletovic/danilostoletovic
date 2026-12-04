@@ -87,10 +87,11 @@ function verifiedManifest(release) {
   const gh = args => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   const { workflow_runs: runs } = JSON.parse(gh([
     'api', '--method', 'GET', `repos/${repo}/actions/workflows/agentic.yml/runs`,
-    '-f', `head_sha=${release}`, '-f', `branch=${branch}`, '-f', 'status=success',
+    '-f', `head_sha=${release}`, '-f', `branch=${branch}`,
   ]));
   const run = runs.find(record => record.head_sha === release && record.head_branch === branch &&
-    record.head_repository?.full_name === repo && ['push', 'workflow_dispatch'].includes(record.event));
+    record.head_repository?.full_name === repo && ['push', 'workflow_dispatch'].includes(record.event) &&
+    record.status === 'completed' && record.conclusion === 'success');
   if (!run) throw new Error(`No successful site verification run for live release ${release}.`);
 
   const directory = mkdtempSync(join(tmpdir(), 'indexnow-artifact-'));
